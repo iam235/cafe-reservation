@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사내 카페 - 예약</title>
+  <style>
+    /* ─── 기본 리셋 ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      color: #2d2d2d;
+      background: #faf8f5;
+      line-height: 1.6;
+    }
+
+    /* ─── 네비게이션 ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 40px;
+      background: rgba(250, 248, 245, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e8e0d5;
+    }
+    .nav-logo {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #5c3d2e;
+      letter-spacing: -0.5px;
+    }
+    .nav-logo span { color: #c8834b; }
+    .nav-links { display: flex; gap: 28px; }
+    .nav-links a {
+      text-decoration: none;
+      color: #5a5a5a;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: #c8834b; }
+    .nav-cta {
+      background: #5c3d2e;
+      color: #fff !important;
+      padding: 8px 20px;
+      border-radius: 20px;
+      transition: background 0.2s !important;
+    }
+    .nav-cta:hover { background: #c8834b !important; color: #fff !important; }
+
+    /* ─── 히어로 섹션 ─── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 24px 60px;
+      background:
+        linear-gradient(rgba(0,0,0,0.38), rgba(0,0,0,0.38)),
+        url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1600&auto=format&fit=crop') center/cover no-repeat;
+      color: #fff;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(200, 131, 75, 0.85);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    #hero h1 {
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+    #hero p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      max-width: 480px;
+      margin-bottom: 36px;
+    }
+    .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    .btn-primary {
+      background: #c8834b;
+      color: #fff;
+      padding: 14px 32px;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 16px rgba(200,131,75,0.4);
+    }
+    .btn-primary:hover { background: #b8722e; transform: translateY(-2px); }
+    .btn-secondary {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.6);
+      padding: 14px 32px;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.28); }
+
+    /* ─── 섹션 공통 ─── */
+    section { padding: 80px 24px; }
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #c8834b;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .section-title {
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      font-weight: 800;
+      text-align: center;
+      color: #2d2d2d;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+    .section-sub {
+      text-align: center;
+      color: #777;
+      font-size: 0.95rem;
+      max-width: 500px;
+      margin: 0 auto 48px;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    /* ─── 카페 소개 ─── */
+    #about { background: #fff; }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+      margin-bottom: 56px;
+    }
+    .info-card {
+      background: #faf8f5;
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-align: center;
+      border: 1px solid #ede8e1;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .info-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.08); transform: translateY(-3px); }
+    .info-icon {
+      font-size: 2rem;
+      margin-bottom: 14px;
+      display: block;
+    }
+    .info-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #5c3d2e;
+      margin-bottom: 8px;
+    }
+    .info-card p {
+      font-size: 0.88rem;
+      color: #666;
+      line-height: 1.7;
+    }
+
+    /* ─── 포토 갤러리 ─── */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .photo-grid img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s;
+    }
+    .photo-grid img:hover { transform: scale(1.04); }
+    .photo-grid .photo-wide {
+      grid-column: span 2;
+      height: 200px;
+    }
+
+    /* ─── 메뉴 섹션 ─── */
+    #menu { background: #faf8f5; }
+    .menu-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: #fff;
+      border: 1.5px solid #e0d8ce;
+      color: #666;
+      padding: 8px 22px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: #5c3d2e;
+      border-color: #5c3d2e;
+      color: #fff;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 20px;
+    }
+    .menu-item {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px 16px;
+      text-align: center;
+      border: 1px solid #ede8e1;
+      transition: box-shadow 0.2s;
+    }
+    .menu-item:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+    .menu-emoji { font-size: 2.2rem; margin-bottom: 10px; display: block; }
+    .menu-name { font-size: 0.95rem; font-weight: 700; color: #2d2d2d; margin-bottom: 4px; }
+    .menu-desc { font-size: 0.78rem; color: #999; }
+
+    /* ─── 예약 섹션 ─── */
+    #reservation { background: #fff; }
+    .reservation-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 48px;
+      align-items: start;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .reservation-info h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #5c3d2e;
+      margin-bottom: 16px;
+    }
+    .reservation-info ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .reservation-info li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: #555;
+      line-height: 1.5;
+    }
+    .reservation-info li span:first-child {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .form-card {
+      background: #faf8f5;
+      border-radius: 20px;
+      padding: 36px 32px;
+      border: 1px solid #ede8e1;
+    }
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #5c3d2e;
+      margin-bottom: 7px;
+      letter-spacing: 0.3px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #ddd5c8;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+      color: #2d2d2d;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: #c8834b;
+      box-shadow: 0 0 0 3px rgba(200,131,75,0.12);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-submit {
+      width: 100%;
+      background: #5c3d2e;
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      margin-top: 4px;
+    }
+    .form-submit:hover { background: #c8834b; transform: translateY(-1px); }
+    .form-submit:disabled { background: #bbb; cursor: not-allowed; transform: none; }
+
+    /* 완료 메시지 */
+    #success-msg {
+      display: none;
+      text-align: center;
+      padding: 32px 20px;
+    }
+    #success-msg .check { font-size: 3rem; }
+    #success-msg h3 { font-size: 1.3rem; font-weight: 700; color: #5c3d2e; margin: 12px 0 8px; }
+    #success-msg p { font-size: 0.9rem; color: #777; }
+
+    /* 에러 메시지 */
+    .error-text { color: #e05252; font-size: 0.78rem; margin-top: 4px; display: none; }
+    .form-group.error input,
+    .form-group.error select { border-color: #e05252; }
+    .form-group.error .error-text { display: block; }
+
+    /* ─── 푸터 ─── */
+    footer {
+      background: #2d2d2d;
+      color: #aaa;
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 0.82rem;
+      line-height: 1.8;
+    }
+    footer strong { color: #fff; }
+
+    /* ─── 반응형 ─── */
+    @media (max-width: 720px) {
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      .photo-grid { grid-template-columns: 1fr 1fr; }
+      .photo-grid .photo-wide { grid-column: span 2; }
+      .reservation-wrapper { grid-template-columns: 1fr; gap: 28px; }
+      .form-card { padding: 24px 20px; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── 네비게이션 ─── -->
+  <nav>
+    <div class="nav-logo">Brew<span>&</span>You</div>
+    <div class="nav-links">
+      <a href="#about">카페 소개</a>
+      <a href="#menu">메뉴</a>
+      <a href="#reservation" class="nav-cta">예약하기</a>
+    </div>
+  </nav>
+
+  <!-- ─── 히어로 ─── -->
+  <section id="hero">
+    <div class="hero-badge">사내 전용 카페</div>
+    <h1>편안한 휴식과<br/>좋은 커피 한 잔</h1>
+    <p>업무 중간의 소중한 여유, Brew&amp;You에서 미리 예약하고 기다림 없이 즐기세요.</p>
+    <div class="hero-buttons">
+      <a href="#reservation" class="btn-primary">지금 예약하기</a>
+      <a href="#about" class="btn-secondary">카페 둘러보기</a>
+    </div>
+  </section>
+
+  <!-- ─── 카페 소개 ─── -->
+  <section id="about">
+    <div class="container">
+      <p class="section-label">About Us</p>
+      <h2 class="section-title">카페 소개</h2>
+      <p class="section-sub">사내 구성원 누구나 편하게 이용할 수 있는 공간입니다.</p>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <span class="info-icon">📍</span>
+          <h3>위치</h3>
+          <p>본관 1층 로비 옆<br/>엘리베이터 우측</p>
+        </div>
+        <div class="info-card">
+          <span class="info-icon">🕘</span>
+          <h3>운영 시간</h3>
+          <p>평일 09:00 – 18:00<br/>점심 12:00 – 13:00 (혼잡)</p>
+        </div>
+        <div class="info-card">
+          <span class="info-icon">📞</span>
+          <h3>문의</h3>
+          <p>내선 1234<br/>cafe@company.com</p>
+        </div>
+        <div class="info-card">
+          <span class="info-icon">✅</span>
+          <h3>예약 안내</h3>
+          <p>당일 포함 최대 3일 이후까지<br/>시간대별 예약 가능</p>
+        </div>
+      </div>
+
+      <!-- 포토 갤러리 -->
+      <div class="photo-grid">
+        <img class="photo-wide"
+          src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=900&auto=format&fit=crop"
+          alt="카페 내부 전경" />
+        <img
+          src="https://images.unsplash.com/photo-1511920170033-f8396924c348?w=500&auto=format&fit=crop"
+          alt="커피" />
+        <img
+          src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500&auto=format&fit=crop"
+          alt="카페 음료" />
+        <img
+          src="https://images.unsplash.com/photo-1600093463592-8e36ae95ef56?w=500&auto=format&fit=crop"
+          alt="디저트" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 메뉴 ─── -->
+  <section id="menu">
+    <div class="container">
+      <p class="section-label">Menu</p>
+      <h2 class="section-title">메뉴</h2>
+      <p class="section-sub">신선한 원두와 계절 재료로 매일 만들어 드립니다.</p>
+
+      <div class="menu-tabs">
+        <button class="tab-btn active" data-cat="all">전체</button>
+        <button class="tab-btn" data-cat="coffee">커피</button>
+        <button class="tab-btn" data-cat="noncoffee">논커피</button>
+        <button class="tab-btn" data-cat="food">스낵/푸드</button>
+      </div>
+
+      <div class="menu-grid" id="menuGrid">
+        <!-- JS로 렌더링 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 예약 ─── -->
+  <section id="reservation">
+    <div class="container">
+      <p class="section-label">Reservation</p>
+      <h2 class="section-title">예약하기</h2>
+      <p class="section-sub">원하는 시간에 미리 예약하고 대기 없이 픽업하세요.</p>
+
+      <div class="reservation-wrapper">
+        <!-- 안내 -->
+        <div class="reservation-info">
+          <h3>예약 안내</h3>
+          <ul>
+            <li><span>📌</span><span>예약은 당일부터 3일 이후까지 가능합니다.</span></li>
+            <li><span>⏰</span><span>음료 준비에 약 10분이 소요됩니다. 예약 시간에 맞춰 방문해 주세요.</span></li>
+            <li><span>❌</span><span>취소는 예약 시간 1시간 전까지 가능합니다. (내선 1234)</span></li>
+            <li><span>👤</span><span>1회 최대 4인까지 예약 가능합니다.</span></li>
+            <li><span>💳</span><span>결제는 현장에서 진행됩니다.</span></li>
+          </ul>
+        </div>
+
+        <!-- 폼 -->
+        <div class="form-card">
+          <div id="reservationForm">
+            <div class="form-group" id="fg-name">
+              <label for="name">이름 *</label>
+              <input type="text" id="name" placeholder="홍길동" />
+              <div class="error-text">이름을 입력해 주세요.</div>
+            </div>
+            <div class="form-group" id="fg-dept">
+              <label for="dept">부서 *</label>
+              <input type="text" id="dept" placeholder="예: 마케팅팀" />
+              <div class="error-text">부서를 입력해 주세요.</div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" id="fg-date">
+                <label for="date">날짜 *</label>
+                <input type="date" id="date" />
+                <div class="error-text">날짜를 선택해 주세요.</div>
+              </div>
+              <div class="form-group" id="fg-time">
+                <label for="time">시간 *</label>
+                <select id="time">
+                  <option value="">시간 선택</option>
+                  <option>09:00</option><option>09:30</option>
+                  <option>10:00</option><option>10:30</option>
+                  <option>11:00</option><option>11:30</option>
+                  <option>13:00</option><option>13:30</option>
+                  <option>14:00</option><option>14:30</option>
+                  <option>15:00</option><option>15:30</option>
+                  <option>16:00</option><option>16:30</option>
+                  <option>17:00</option><option>17:30</option>
+                </select>
+                <div class="error-text">시간을 선택해 주세요.</div>
+              </div>
+            </div>
+            <div class="form-group" id="fg-people">
+              <label for="people">인원 수 *</label>
+              <select id="people">
+                <option value="">선택</option>
+                <option>1명</option><option>2명</option>
+                <option>3명</option><option>4명</option>
+              </select>
+              <div class="error-text">인원 수를 선택해 주세요.</div>
+            </div>
+            <div class="form-group">
+              <label for="note">특이 사항 (선택)</label>
+              <textarea id="note" rows="3" placeholder="음료 사전 요청, 알레르기 정보 등을 입력해 주세요."></textarea>
+            </div>
+            <button class="form-submit" id="submitBtn" onclick="submitReservation()">예약 완료하기</button>
+          </div>
+
+          <!-- 완료 메시지 -->
+          <div id="success-msg">
+            <div class="check">✅</div>
+            <h3>예약이 완료되었습니다!</h3>
+            <p id="success-detail"></p>
+            <br/>
+            <button class="form-submit" style="max-width:200px;margin:0 auto;display:block"
+              onclick="resetForm()">다시 예약하기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 푸터 ─── -->
+  <footer>
+    <strong>Brew&amp;You</strong> — 사내 전용 카페<br/>
+    본관 1층 · 내선 1234 · cafe@company.com<br/>
+    <small style="opacity:0.5">© 2026 Company Inc. All rights reserved.</small>
+  </footer>
+
+  <script>
+    /* ────────────────────────────────────────────────
+       ⚙️  설정: Google Apps Script 웹 앱 URL을 아래에 붙여넣으세요.
+       구현 설명서의 [STEP 3]을 완료하면 URL을 받을 수 있습니다.
+    ─────────────────────────────────────────────── */
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfpHF-J1O3lAK_tpMsaMBJeaS_mKR_CqHbC3NAdEVQuQ4Cym-EYSyvkIL5uaoPco7_/exec";
+
+    /* ── 날짜 제한 (오늘 ~ 3일 후) ── */
+    (function setDateRange() {
+      const dateInput = document.getElementById('date');
+      const today = new Date();
+      const max = new Date();
+      max.setDate(today.getDate() + 3);
+      dateInput.min = today.toISOString().split('T')[0];
+      dateInput.max = max.toISOString().split('T')[0];
+    })();
+
+    /* ── 메뉴 데이터 ── */
+    const menus = [
+      { cat: 'coffee',    emoji: '☕', name: '아메리카노',     desc: '깔끔하고 진한 에스프레소' },
+      { cat: 'coffee',    emoji: '🥛', name: '카페 라떼',       desc: '부드러운 우유 거품' },
+      { cat: 'coffee',    emoji: '🍦', name: '바닐라 라떼',     desc: '달콤한 바닐라 시럽' },
+      { cat: 'coffee',    emoji: '🧋', name: '카라멜 마끼아또', desc: '달콤 쌉싸름한 조화' },
+      { cat: 'noncoffee', emoji: '🍵', name: '말차 라떼',       desc: '깊은 녹차 향' },
+      { cat: 'noncoffee', emoji: '🍫', name: '초코 라떼',       desc: '진한 벨기에 초콜릿' },
+      { cat: 'noncoffee', emoji: '🫖', name: '유자 에이드',     desc: '상큼한 제주 유자' },
+      { cat: 'noncoffee', emoji: '🍊', name: '자몽 에이드',     desc: '청량감 넘치는 자몽' },
+      { cat: 'food',      emoji: '🥐', name: '크루아상',        desc: '버터향 가득한 겹겹이' },
+      { cat: 'food',      emoji: '🧁', name: '머핀',            desc: '블루베리 / 초코 선택' },
+      { cat: 'food',      emoji: '🍞', name: '토스트',          desc: '에그 마요 / 잼 선택' },
+      { cat: 'food',      emoji: '🍪', name: '쿠키',            desc: '오트밀 / 초코칩 선택' },
+    ];
+
+    function renderMenu(cat) {
+      const grid = document.getElementById('menuGrid');
+      const filtered = cat === 'all' ? menus : menus.filter(m => m.cat === cat);
+      grid.innerHTML = filtered.map(m => `
+        <div class="menu-item">
+          <span class="menu-emoji">${m.emoji}</span>
+          <div class="menu-name">${m.name}</div>
+          <div class="menu-desc">${m.desc}</div>
+        </div>
+      `).join('');
+    }
+    renderMenu('all');
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderMenu(btn.dataset.cat);
+      });
+    });
+
+    /* ── 폼 유효성 검사 ── */
+    function validate() {
+      let ok = true;
+      const checks = [
+        { id: 'name',   fg: 'fg-name',   test: v => v.trim().length > 0 },
+        { id: 'dept',   fg: 'fg-dept',   test: v => v.trim().length > 0 },
+        { id: 'date',   fg: 'fg-date',   test: v => v !== '' },
+        { id: 'time',   fg: 'fg-time',   test: v => v !== '' },
+        { id: 'people', fg: 'fg-people', test: v => v !== '' },
+      ];
+      checks.forEach(({ id, fg, test }) => {
+        const el = document.getElementById(id);
+        const fg_el = document.getElementById(fg);
+        if (!test(el.value)) {
+          fg_el.classList.add('error');
+          ok = false;
+        } else {
+          fg_el.classList.remove('error');
+        }
+      });
+      return ok;
+    }
+
+    /* ── 예약 제출 ── */
+    function submitReservation() {
+      if (!validate()) return;
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = '처리 중...';
+
+      const data = {
+        name:    document.getElementById('name').value.trim(),
+        dept:    document.getElementById('dept').value.trim(),
+        date:    document.getElementById('date').value,
+        time:    document.getElementById('time').value,
+        people:  document.getElementById('people').value,
+        note:    document.getElementById('note').value.trim(),
+        created: new Date().toLocaleString('ko-KR'),
+      };
+
+      /* Apps Script URL이 설정된 경우에만 실제 전송 */
+      if (APPS_SCRIPT_URL && APPS_SCRIPT_URL !== "여기에_앱스스크립트_URL_입력") {
+        fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        })
+        .then(() => showSuccess(data))
+        .catch(() => {
+          btn.disabled = false;
+          btn.textContent = '예약 완료하기';
+          alert('전송 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        });
+      } else {
+        /* 개발/테스트용: URL 미설정 시 바로 완료 화면 */
+        setTimeout(() => showSuccess(data), 800);
+      }
+    }
+
+    function showSuccess(data) {
+      document.getElementById('reservationForm').style.display = 'none';
+      const msg = document.getElementById('success-msg');
+      msg.style.display = 'block';
+      document.getElementById('success-detail').textContent =
+        `${data.date} ${data.time} · ${data.name} (${data.dept}) · ${data.people}`;
+    }
+
+    function resetForm() {
+      document.getElementById('reservationForm').style.display = 'block';
+      document.getElementById('success-msg').style.display = 'none';
+      document.getElementById('submitBtn').disabled = false;
+      document.getElementById('submitBtn').textContent = '예약 완료하기';
+      ['name','dept','date','time','people','note'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+    }
+  </script>
+</body>
+</html>
